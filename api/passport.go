@@ -1045,15 +1045,38 @@ func ResetAccountPlugin(c *echo.Context) error {
 func GetSignSwitch(c *echo.Context) error {
 	uid := c.Get("uid").(string)
 
-	name := c.Param("name")
-	if _function.UserSignSwitchNames[name] == "" {
+	name := strings.TrimSpace(c.Param("name"))
+
+	listMode := name == ""
+
+	if listMode {
+		var names []_function.OptionExt
+		for _, v := range _function.UserSignSwitchNames {
+			names = append(names, _function.OptionExt{
+				KeyName: v.DBKeyName,
+			})
+		}
+
+		res := _function.GetUserOptionBatch(uid, names...)
+
+		var list = make(map[string]bool)
+		for k, v := range _function.UserSignSwitchNames {
+			list[k] = _function.When(res[v.DBKeyName] == "", v.DefaultValue, res[v.DBKeyName] == "1")
+		}
+
+		return c.JSON(http.StatusOK, _function.ApiTemplate(200, "OK", list, "tbsign"))
+	}
+
+	info, ok := _function.UserSignSwitchNames[name]
+
+	if !ok {
 		return c.JSON(http.StatusBadRequest, _function.ApiTemplate(400, "Invalid switch name", false, "tbsign"))
 	}
 
-	status := _function.GetUserOption(_function.UserSignSwitchNames[name], uid)
+	status := _function.GetUserOption(info.DBKeyName, uid)
 	if status == "" {
-		status = "0"
-		_function.SetUserOption(_function.UserSignSwitchNames[name], status, uid)
+		status = _function.When(info.DefaultValue, "1", "0")
+		_function.SetUserOption(info.DBKeyName, status, uid)
 	}
 	return c.JSON(http.StatusOK, _function.ApiTemplate(200, "OK", status != "0", "tbsign"))
 }
@@ -1062,13 +1085,15 @@ func SetSignSwitch(c *echo.Context) error {
 	uid := c.Get("uid").(string)
 
 	name := c.Param("name")
-	if _function.UserSignSwitchNames[name] == "" {
+	info, ok := _function.UserSignSwitchNames[name]
+
+	if !ok {
 		return c.JSON(http.StatusBadRequest, _function.ApiTemplate(400, "Invalid switch name", false, "tbsign"))
 	}
 
-	status := _function.GetUserOption(_function.UserSignSwitchNames[name], uid) != "0"
+	status := _function.GetUserOption(info.DBKeyName, uid) != "0"
 
-	if err := _function.SetUserOption(_function.UserSignSwitchNames[name], !status, uid); err != nil {
+	if err := _function.SetUserOption(info.DBKeyName, !status, uid); err != nil {
 		return c.JSON(http.StatusInternalServerError, _function.ApiTemplate(500, "修改失败", status, "tbsign"))
 	}
 	return c.JSON(http.StatusOK, _function.ApiTemplate(200, "OK", !status, "tbsign"))

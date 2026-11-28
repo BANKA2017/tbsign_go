@@ -136,6 +136,25 @@ func Dosign(_ string, retry bool) (bool, bool, error) {
 		return hasFailed, hasMore, nil
 	}
 
+	// signSettings
+	var uidList []int32
+	var uidDoubleSignExpSetting = make(map[int32]bool)
+	for _, f := range tiebaList {
+		if _, ok := uidDoubleSignExpSetting[f.UID]; !ok {
+			uidList = append(uidList, f.UID)
+			uidDoubleSignExpSetting[f.UID] = true
+		}
+	}
+
+	var userOption []*model.TcUsersOption
+	_function.GormDB.R.Model(&model.TcUsersOption{}).Where("name = ? AND uid IN (?)", "double_sign_exp", uidList).Find(&userOption)
+
+	for _, o := range userOption {
+		if o.Value == "0" && o.UID > 0 {
+			uidDoubleSignExpSetting[o.UID] = false
+		}
+	}
+
 	// random order
 	rand.Shuffle(len(tiebaList), func(i, j int) {
 		tiebaList[i], tiebaList[j] = tiebaList[j], tiebaList[i]
@@ -184,7 +203,7 @@ func Dosign(_ string, retry bool) (bool, bool, error) {
 
 			return errors.New("no such tieba" + strconv.Itoa(int(task.Fid)))
 		}
-		response, err := _function.PostCheckinClient(ck, task.Tieba, task.Fid)
+		response, err := _function.PostCheckinClient(ck, task.Tieba, task.Fid, uidDoubleSignExpSetting[task.UID])
 
 		if err != nil {
 			slog.Error("checkin.request failed", "pid", task.Pid, "tieba", task.Tieba, "fid", task.Fid, "id", task.ID, "today", today, "error", err)

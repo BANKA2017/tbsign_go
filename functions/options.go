@@ -16,10 +16,18 @@ import (
 var SettingsKeys = []string{"ann", "icp", "system_url", "stop_reg", "enable_reg", "yr_reg", "cktime", "sign_mode", "sign_hour", "cron_limit", "sign_sleep", "retry_max", "mail_name", "mail_yourname", "mail_host", "mail_port", "mail_secure", "mail_auth", "mail_smtpname", "mail_smtppw", "go_forum_sync_policy", "go_ntfy_addr", "go_bark_addr", "go_pushdeer_addr", "go_export_personal_data", "go_import_personal_data", "go_re_check_in_max_interval", "sign_multith", "go_daily_report_hour", "bduss_num", "system_name", "system_keywords", "system_description", "go_favicon", "go_robots_txt", "footer"} //, "go_infinity_sign"} // , "tb_max"
 var SettingsKeysEmptyNoChange = []string{"mail_smtppw", "go_favicon"}
 
-var UserSignSwitchNames = map[string]string{
-	"signmode":                     "go_forum_sign_switch",
-	"unfollow_forum_when_deleting": "go_unfollow_forum_when_deleting_switch",
+type UserSignSwitchStruct struct {
+	DBKeyName    string
+	DefaultValue bool
+}
+
+var UserSignSwitchNames = map[string]*UserSignSwitchStruct{
+	"signmode":                     {DBKeyName: "go_forum_sign_switch"},
+	"unfollow_forum_when_deleting": {DBKeyName: "go_unfollow_forum_when_deleting_switch"},
 	// "move_to_ignore_when_special_error": "go_move_to_ignore_when_special_error_switch",
+
+	"double_exp": {DBKeyName: "double_sign_exp", DefaultValue: true},
+	"no_page":    {DBKeyName: "go_forum_list_no_page"},
 }
 
 var SettingsFilter = SettingsKeys

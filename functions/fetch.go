@@ -319,7 +319,7 @@ func GetTbs(bduss string) (*_type.TbsResponse, error) {
 	/// }
 }
 
-func PostCheckinClient(cookie *_type.TypeCookie, kw string, fid int32) (*_type.ClientSignResponse, error) {
+func PostCheckinClient(cookie *_type.TypeCookie, kw string, fid int32, doubleSignExp bool) (*_type.ClientSignResponse, error) {
 	//fmt.Println(cookie, kw, fid)
 	// ZnJvbV93aWRnZXQ9MSAtPiBEb3VibGUgU2lnbi1pbiBFeHBlcmllbmNl
 	var form = make(map[string]string)
@@ -328,7 +328,10 @@ func PostCheckinClient(cookie *_type.TypeCookie, kw string, fid int32) (*_type.C
 	form["fid"] = strconv.Itoa(int(fid))
 	form["kw"] = kw
 	form["tbs"] = cookie.Tbs
-	form["from_widget"] = "1"
+
+	if doubleSignExp {
+		form["from_widget"] = "1"
+	}
 
 	ClientTypeFallBack(form, "android")
 	AddSign(form, "android")
