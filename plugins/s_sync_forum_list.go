@@ -92,7 +92,7 @@ func (pluginInfo *RefreshTiebaListPluginType) Action() {
 		// hard code limit 1000
 		numLimit = utils.Clamp(numLimit, 0, 1000)
 
-		_function.GormDB.R.Model(&model.TcBaiduid{}).Where("id > ?", numRefID).Where(`NOT EXISTS (SELECT 1 FROM tc_users_options WHERE tc_users_options.uid = tc_baiduid.uid AND tc_users_options.name = ? AND tc_users_options.value = ?)`, "go_forum_sign_switch", "1").Limit(int(numLimit)).Find(&accounts)
+		_function.GormDB.R.Model(&model.TcBaiduid{}).Where("id > ?", numRefID).Where("uid IN (?)", AllowedRoleUIDQuery()).Where(`NOT EXISTS (SELECT 1 FROM tc_users_options WHERE tc_users_options.uid = tc_baiduid.uid AND tc_users_options.name = ? AND tc_users_options.value = ?)`, "go_forum_sign_switch", "1").Limit(int(numLimit)).Find(&accounts)
 
 		if len(accounts) == 0 {
 			_function.SetOption("ver4_ref_id", "0")

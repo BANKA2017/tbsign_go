@@ -191,14 +191,18 @@ func (pluginInfo *LoopBanPluginType) Action() {
 	}
 	otime := time.Now().Add(time.Hour * -24).Unix()
 	var localBanAccountList []*model.TcVer4BanList
-	subQuery := _function.GormDB.R.Model(&model.TcUsersOption{}).Select("uid").Where("name = 'ver4_ban_open' AND value = '1'")
+
+	enabledUIDs := _function.GormDB.R.Model(&model.TcUsersOption{}).
+		Select("uid").
+		Where("name = ? AND value = ?", "ver4_ban_open", "1").
+		Where("uid IN (?)", AllowedRoleUIDQuery())
 
 	limit := _function.GetOption("ver4_ban_action_limit")
 	numLimit, _ := strconv.ParseInt(limit, 10, 64)
 	if batchMode {
-		BatchPluginQuery(_function.GormDB.R.Model(&model.TcVer4BanList{}).Where("date < ? AND stime < ? AND etime > ? AND uid IN (?)", otime, time.Now().Unix(), time.Now().Unix(), subQuery), int(numLimit), 3, []string{"*"}, &localBanAccountList)
+		BatchPluginQuery(_function.GormDB.R.Model(&model.TcVer4BanList{}).Where("date < ? AND stime < ? AND etime > ? AND uid IN (?)", otime, time.Now().Unix(), time.Now().Unix(), enabledUIDs), int(numLimit), 3, []string{"*"}, &localBanAccountList)
 	} else {
-		_function.GormDB.R.Model(&model.TcVer4BanList{}).Where("id > ? AND date < ? AND stime < ? AND etime > ? AND uid IN (?)", id, otime, time.Now().Unix(), time.Now().Unix(), subQuery).Order("id ASC").Limit(int(numLimit)).Find(&localBanAccountList)
+		_function.GormDB.R.Model(&model.TcVer4BanList{}).Where("id > ? AND date < ? AND stime < ? AND etime > ? AND uid IN (?)", id, otime, time.Now().Unix(), time.Now().Unix(), enabledUIDs).Order("id ASC").Limit(int(numLimit)).Find(&localBanAccountList)
 	}
 
 	var reasonList []*model.TcVer4BanUserset

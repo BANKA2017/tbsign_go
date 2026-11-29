@@ -122,9 +122,11 @@ func (pluginInfo *ForumLikePluginInfoType) Action() {
 	// we have to use raw SQL here
 	// TODO maybe fix raw SQL in the future, raw table: tc_kd_forum_like, tc_users_options
 	if err := _function.GormDB.R.Raw(`WITH
-	candidate AS (SELECT t.id, t.pid, t.fname FROM tc_kd_forum_like t WHERE t.status = 0 AND t.date = 0 AND EXISTS (SELECT 1 FROM tc_users_options uo WHERE uo.uid = t.uid AND uo.name = 'kd_forum_like_check' AND uo.value = '1')),
+	candidate AS (SELECT t.id, t.pid, t.fname FROM tc_kd_forum_like t WHERE t.status = 0 AND t.date = 0 AND t.uid IN (SELECT id FROM tc_users WHERE role IN (?)) AND EXISTS (SELECT 1 FROM tc_users_options uo WHERE uo.uid = t.uid AND uo.name = 'kd_forum_like_check' AND uo.value = '1')),
 	pid_ranked AS (SELECT id, pid, fname, ROW_NUMBER() OVER (PARTITION BY pid ORDER BY id ASC) AS rn_pid FROM candidate)
-	SELECT id, pid, fname FROM pid_ranked WHERE rn_pid <= ? ORDER BY id ASC LIMIT ?;`, maxForumsPerAccount, actionTime).Find(&forumTasksList).Error; err != nil {
+	SELECT id, pid, fname FROM pid_ranked WHERE rn_pid <= ? ORDER BY id ASC LIMIT ?;`,
+		_function.NormalRoleList, maxForumsPerAccount, actionTime,
+	).Find(&forumTasksList).Error; err != nil {
 		slog.Error("plugin.forum-like.action.get-tasks-error", "error", err)
 		return
 	}

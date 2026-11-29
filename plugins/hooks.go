@@ -275,3 +275,9 @@ func BatchPluginQuery(originalQuery *gorm.DB, limit, rate int, selectedKeys []st
 		"(?) as tasks", tx,
 	).Select(selectedKeys).Limit(totalLimit).Scan(target).Error
 }
+
+func AllowedRoleUIDQuery() *gorm.DB {
+	return _function.GormDB.R.Model(&model.TcUser{}).
+		Select("id").
+		Where("role IN (?)", _function.NormalRoleList)
+}

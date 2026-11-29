@@ -109,7 +109,9 @@ func DailyReportAction() {
 		Joins("LEFT JOIN (?) user_options_c ON user_options_a.uid = user_options_c.uid AND user_options_c.name = ?", _function.GormDB.R.Model(&model.TcUsersOption{}), "go_message_type").
 		Joins("LEFT JOIN (?) user_options_b ON user_options_a.uid = user_options_b.uid AND user_options_b.name = ?", _function.GormDB.R.Model(&model.TcUsersOption{}), "go_daily_report_status").
 		Select("user_options_a.uid, user.name, COALESCE(user_options_a.value, '0') AS go_daily_report, COALESCE(user_options_b.value, '-1') AS go_daily_report_status, COALESCE(user_options_c.value, 'email') AS go_message_type").
-		Where("user_options_a.uid > ? AND user_options_a.name = ? AND user_options_a.value = ?", numOffsetUID, "go_daily_report", "1").Limit(dailyReportLimit).Scan(&dailyData)
+		Where("user_options_a.uid > ? AND user_options_a.name = ? AND user_options_a.value = ?", numOffsetUID, "go_daily_report", "1").
+		Where("user.role IN ?", _function.NormalRoleList).
+		Limit(dailyReportLimit).Scan(&dailyData)
 
 	if len(dailyData) > 0 {
 		for _, data := range dailyData {

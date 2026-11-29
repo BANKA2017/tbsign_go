@@ -109,7 +109,10 @@ func (pluginInfo *LotteryPluginPluginType) Action() {
 
 	queryLotteryLogs := _function.GormDB.R.Model(&model.TcVer4LotteryLog{}).Select("pid").Where("date >= ?", stime).Where("pid > ?", id).Group("pid").Having("max(date) >= ? OR COUNT(*) >= ?", time.Now().Add(time.Minute*-10).Unix(), 2)
 
-	queryUserOptions := _function.GormDB.R.Model(&model.TcUsersOption{}).Select("uid").Where("name='ver4_lottery_check' AND value = '1'")
+	enabledUIDs := _function.GormDB.R.Model(&model.TcUsersOption{}).
+		Select("uid").
+		Where("name = ? AND value = ?", "ver4_lottery_check", "1").
+		Where("uid IN (?)", AllowedRoleUIDQuery())
 
 	var accounts []*model.TcBaiduid
 
@@ -122,7 +125,7 @@ func (pluginInfo *LotteryPluginPluginType) Action() {
 		limit = limit / waitSeconds
 	}
 
-	_function.GormDB.R.Model(&model.TcBaiduid{}).Select("id", "name", "portrait").Where("id > ? AND id NOT IN (?) AND uid IN (?)", id, queryLotteryLogs, queryUserOptions).Order("id").Limit(limit).Find(&accounts)
+	_function.GormDB.R.Model(&model.TcBaiduid{}).Select("id", "name", "portrait").Where("id > ? AND id NOT IN (?) AND uid IN (?)", id, queryLotteryLogs, enabledUIDs).Order("id").Limit(limit).Find(&accounts)
 
 	if len(accounts) > 0 {
 		for i, account := range accounts {

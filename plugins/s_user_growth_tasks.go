@@ -354,7 +354,7 @@ func (pluginInfo *UserGrowthTasksPluginType) Action() {
 
 	limit := _function.GetOption("kd_growth_action_limit")
 	numLimit, _ := strconv.ParseInt(limit, 10, 64)
-	_function.GormDB.R.Model(&model.TcKdGrowth{}).Where("date < ? AND id > ?", todayBeginning, id).Limit(int(numLimit)).Find(&kdGrowthTasksUserList)
+	_function.GormDB.R.Model(&model.TcKdGrowth{}).Where("date < ? AND id > ? AND uid IN (?)", todayBeginning, id, AllowedRoleUIDQuery()).Limit(int(numLimit)).Find(&kdGrowthTasksUserList)
 	for _, taskUserItem := range kdGrowthTasksUserList {
 		if _, ok := accountStatusList[taskUserItem.UID]; !ok {
 			tasksFlagStr := _function.GetUserOption("kd_growth_tasks_flag", strconv.Itoa(int(taskUserItem.UID)))

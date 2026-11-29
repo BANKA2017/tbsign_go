@@ -96,12 +96,16 @@ func (pluginInfo *RenewManagerType) Action() {
 	limit := _function.GetOption("kd_renew_manager_action_limit")
 	numLimit, _ := strconv.ParseInt(limit, 10, 64)
 	var localRenewList []*model.TcKdRenewManager
-	subQuery := _function.GormDB.R.Model(&model.TcUsersOption{}).Select("uid").Where("name = 'kd_renew_manager_open' AND value = '1'")
+
+	enabledUIDs := _function.GormDB.R.Model(&model.TcUsersOption{}).
+		Select("uid").
+		Where("name = ? AND value = ?", "kd_renew_manager_open", "1").
+		Where("uid IN (?)", AllowedRoleUIDQuery())
 
 	if batchMode {
-		BatchPluginQuery(_function.GormDB.R.Model(&model.TcKdRenewManager{}).Where("date < ? AND uid IN (?)", otime, subQuery), int(numLimit), 3, []string{"*"}, &localRenewList)
+		BatchPluginQuery(_function.GormDB.R.Model(&model.TcKdRenewManager{}).Where("date < ? AND uid IN (?)", otime, enabledUIDs), int(numLimit), 3, []string{"*"}, &localRenewList)
 	} else {
-		_function.GormDB.R.Model(&model.TcKdRenewManager{}).Where("id > ? AND date < ? AND uid IN (?)", id, otime, subQuery).Order("id ASC").Limit(int(numLimit)).Find(&localRenewList)
+		_function.GormDB.R.Model(&model.TcKdRenewManager{}).Where("id > ? AND date < ? AND uid IN (?)", id, otime, enabledUIDs).Order("id ASC").Limit(int(numLimit)).Find(&localRenewList)
 	}
 
 	userDurationMap := map[int32]time.Duration{}

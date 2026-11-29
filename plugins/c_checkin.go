@@ -123,7 +123,9 @@ func Dosign(_ string, retry bool) (bool, bool, error) {
 
 	today := time.Now().Day()
 
-	tx := _function.GormDB.R.Model(&model.TcTieba{}).Where(`NOT EXISTS (SELECT 1 FROM tc_users_options WHERE tc_users_options.uid = tc_tieba.uid AND tc_users_options.name = ? AND tc_users_options.value = ?)`, "go_forum_sign_switch", "1")
+	tx := _function.GormDB.R.Model(&model.TcTieba{}).
+		Where("uid IN (?)", AllowedRoleUIDQuery()).
+		Where(`NOT EXISTS (SELECT 1 FROM tc_users_options WHERE tc_users_options.uid = tc_tieba.uid AND tc_users_options.name = ? AND tc_users_options.value = ?)`, "go_forum_sign_switch", "1")
 
 	if retry {
 		tx.Session(&gorm.Session{}).Where("no = ? AND latest = ? AND status IN ?", 0, today, recheckinErrorID).Limit(-1).Find(&tiebaList)

@@ -286,8 +286,6 @@ func (pluginInfo *ForumSupportPluginInfoType) Action() {
 	if err != nil {
 		id = 0
 	}
-	// status list
-	var accountStatusList = make(map[int32]string)
 
 	// get list
 	todayBeginning := _function.LocaleTimeDiff(0) //GMT+8
@@ -296,76 +294,73 @@ func (pluginInfo *ForumSupportPluginInfoType) Action() {
 	limit := _function.GetOption("ver4_rank_action_limit")
 	numLimit, _ := strconv.ParseInt(limit, 10, 64)
 
+	enabledUIDs := _function.GormDB.R.Model(&model.TcUsersOption{}).
+		Select("uid").
+		Where("name = ? AND value = ?", "ver4_rank_check", "1").
+		Where("uid IN (?)", AllowedRoleUIDQuery())
+
 	if batchMode {
-		BatchPluginQuery(_function.GormDB.R.Model(&model.TcVer4RankLog{}).Where("date < ?", todayBeginning), int(numLimit), 3, []string{"*"}, &ver4RankLog)
+		BatchPluginQuery(_function.GormDB.R.Model(&model.TcVer4RankLog{}).Where("date < ? AND uid IN (?)", todayBeginning, enabledUIDs), int(numLimit), 3, []string{"*"}, &ver4RankLog)
 	} else {
-		_function.GormDB.R.Model(&model.TcVer4RankLog{}).Where("date < ? AND id > ?", todayBeginning, id).Limit(int(numLimit)).Find(&ver4RankLog)
+		_function.GormDB.R.Model(&model.TcVer4RankLog{}).Where("date < ? AND id > ? AND uid IN (?)", todayBeginning, id, enabledUIDs).Limit(int(numLimit)).Find(&ver4RankLog)
 	}
 
 	for _, forumSupportItem := range ver4RankLog {
-		if _, ok := accountStatusList[forumSupportItem.UID]; !ok {
-			accountStatusList[forumSupportItem.UID] = _function.GetUserOption("ver4_rank_check", strconv.Itoa(int(forumSupportItem.UID)))
-		}
-		if accountStatusList[forumSupportItem.UID] == "" {
-			// clean
-			_function.GormDB.W.Where("uid = ?", forumSupportItem.UID).Delete(&model.TcVer4RankLog{})
-			accountStatusList[forumSupportItem.UID] = "NOT_EXISTS"
-		} else if accountStatusList[forumSupportItem.UID] == "1" {
-			cookie := _function.GetCookie(forumSupportItem.Pid)
-			message := ""
-			errno := 0 // response.No / -1(login) / -2(request error)
+		cookie := _function.GetCookie(forumSupportItem.Pid)
+		message := ""
+		errno := 0 // response.No / -1(login) / -2(request error)
 
-			if !cookie.IsLogin {
-				errno = -1
-				message = "账号未登录，跳过助攻~"
-				slog.Error("账号未登录，跳过助攻 (plugin.forum-support.action.login)", "tieba", forumSupportItem.Tieba, "name", forumSupportItem.Name, "pid", forumSupportItem.Pid)
+		if !cookie.IsLogin {
+			errno = -1
+			message = "账号未登录，跳过助攻~"
+			slog.Error("账号未登录，跳过助攻 (plugin.forum-support.action.login)", "tieba", forumSupportItem.Tieba, "name", forumSupportItem.Name, "pid", forumSupportItem.Pid)
+		} else {
+			response, err := PostForumSupport(cookie, forumSupportItem.Fid, forumSupportItem.Nid)
+
+			if err != nil {
+				errno = -2
+				message = "助攻失败，发生了一些未知错误~"
+				slog.Error(message+" (plugin.forum-support.action)", "tieba", forumSupportItem.Tieba, "name", forumSupportItem.Name, "error", err, "pid", forumSupportItem.Pid)
 			} else {
-				response, err := PostForumSupport(cookie, forumSupportItem.Fid, forumSupportItem.Nid)
-
-				if err != nil {
-					errno = -2
-					message = "助攻失败，发生了一些未知错误~"
-					slog.Error(message+" (plugin.forum-support.action)", "tieba", forumSupportItem.Tieba, "name", forumSupportItem.Name, "error", err, "pid", forumSupportItem.Pid)
-				} else {
-					errno = response.No
-					switch response.No {
-					case 0:
-						message = "助攻成功啦~明天记得继续呦~"
-					case 340027:
-						message = "很抱歉，封禁用户无法助攻"
-					case 3110004:
-						message = "你还未关注当前吧哦, 快去关注吧~"
-					case 2280006:
-						message = "今日已助攻过了，或者度受抽风了~"
-					default:
-						message = "抽风了~"
-					}
-
-					if response.No != 0 {
-						slog.Error(message+" (plugin.forum-support.action)", "tieba", forumSupportItem.Tieba, "name", forumSupportItem.Name, "code", response.No, "error", response.Error, "pid", forumSupportItem.Pid)
-					}
+				errno = response.No
+				switch response.No {
+				case 0:
+					message = "助攻成功啦~明天记得继续呦~"
+				case 340027:
+					message = "很抱歉，封禁用户无法助攻"
+				case 3110004:
+					message = "你还未关注当前吧哦, 快去关注吧~"
+				case 2280006:
+					message = "今日已助攻过了，或者度受抽风了~"
+				default:
+					message = "抽风了~"
 				}
-			}
 
-			// previous logs
-			previousLogs := []string{}
-			for i, s := range strings.Split(forumSupportItem.Log, "<br/>") {
-				if i <= 30 {
-					previousLogs = append(previousLogs, s)
-				} else {
-					break
+				if response.No != 0 {
+					slog.Error(message+" (plugin.forum-support.action)", "tieba", forumSupportItem.Tieba, "name", forumSupportItem.Name, "code", response.No, "error", response.Error, "pid", forumSupportItem.Pid)
 				}
-			}
-
-			_function.GormDB.W.Model(&model.TcVer4RankLog{}).Where("id = ?", forumSupportItem.ID).Updates(model.TcVer4RankLog{
-				Log:  fmt.Sprintf("<br/>%s #%d,%s%s", time.Now().Format(time.DateOnly), errno, message, strings.Join(previousLogs, "<br/>")),
-				Date: int32(time.Now().Unix()),
-			})
-
-			if !batchMode {
-				_function.SetOption("ver4_rank_id", strconv.Itoa(int(forumSupportItem.ID)))
 			}
 		}
+
+		// previous logs
+		previousLogs := []string{}
+		for i, s := range strings.Split(forumSupportItem.Log, "<br/>") {
+			if i <= 30 {
+				previousLogs = append(previousLogs, s)
+			} else {
+				break
+			}
+		}
+
+		_function.GormDB.W.Model(&model.TcVer4RankLog{}).Where("id = ?", forumSupportItem.ID).Updates(model.TcVer4RankLog{
+			Log:  fmt.Sprintf("<br/>%s #%d,%s%s", time.Now().Format(time.DateOnly), errno, message, strings.Join(previousLogs, "<br/>")),
+			Date: int32(time.Now().Unix()),
+		})
+
+		if !batchMode {
+			_function.SetOption("ver4_rank_id", strconv.Itoa(int(forumSupportItem.ID)))
+		}
+
 	}
 	if !batchMode {
 		_function.SetOption("ver4_rank_id", "0")
