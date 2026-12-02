@@ -110,16 +110,16 @@ var SettingsRules = map[string]*_function.OptionRule{
 	"go_export_personal_data":     {Enum: []string{"0", "1"}},
 	"go_import_personal_data":     {Enum: []string{"0", "1"}},
 	"mail_secure":                 {Enum: []string{"none", "ssl", "tls"}},
-	"cron_limit":                  {Min: _function.VPtr(int64(0))},
-	"retry_max":                   {Min: _function.VPtr(int64(0))},
-	"sign_sleep":                  {Min: _function.VPtr(int64(0))},
-	"sign_multith":                {Min: _function.VPtr(int64(0))},
-	"mail_port":                   {Min: _function.VPtr(int64(0)), Max: _function.VPtr(int64(65535))},
-	"cktime":                      {Min: _function.VPtr(int64(0))},
-	"go_re_check_in_max_interval": {Min: _function.VPtr(int64(1))},
+	"cron_limit":                  {Min: new(int64(0))},
+	"retry_max":                   {Min: new(int64(0))},
+	"sign_sleep":                  {Min: new(int64(0))},
+	"sign_multith":                {Min: new(int64(0))},
+	"mail_port":                   {Min: new(int64(0)), Max: new(int64(65535))},
+	"cktime":                      {Min: new(int64(0))},
+	"go_re_check_in_max_interval": {Min: new(int64(1))},
 
-	"sign_hour":            {Min: _function.VPtr(int64(-1)), Max: _function.VPtr(int64(23))},
-	"go_daily_report_hour": {Min: _function.VPtr(int64(-1)), Max: _function.VPtr(int64(23))},
+	"sign_hour":            {Min: new(int64(-1)), Max: new(int64(23))},
+	"go_daily_report_hour": {Min: new(int64(-1)), Max: new(int64(23))},
 
 	"go_forum_sync_policy": {
 		Enum: []string{"add_delete", "add_only", ""},
@@ -135,8 +135,8 @@ var SettingsRules = map[string]*_function.OptionRule{
 	"go_bark_addr":     {IsURL: true},
 	"go_pushdeer_addr": {IsURL: true},
 
-	"bduss_num": {Min: _function.VPtr(int64(-1)), Max: _function.VPtr(int64(999999999))},
-	// "tb_max": {Min: _function.VPtr(int64(-1)), Max: _function.VPtr(int64(10000))},
+	"bduss_num": {Min: new(int64(-1)), Max: new(int64(999999999))},
+	// "tb_max": {Min: new(int64(-1)), Max: new(int64(10000))},
 	"go_favicon": {
 		Custom: func(s string) error {
 			if s == "" {

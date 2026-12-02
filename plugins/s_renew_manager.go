@@ -28,7 +28,7 @@ type RenewManagerType struct {
 	PluginInfo
 }
 
-var RenewManager = _function.VPtr(RenewManagerType{
+var RenewManager = new(RenewManagerType{
 	PluginInfo{
 		Name:              "kd_renew_manager",
 		PluginNameCN:      "吧主考核",
@@ -44,7 +44,7 @@ var RenewManager = _function.VPtr(RenewManagerType{
 				OptionName:   "kd_renew_manager_action_limit",
 				OptionNameCN: "每分钟最大执行数",
 				Validate: &_function.OptionRule{
-					Min: _function.VPtr(int64(0)),
+					Min: new(int64(0)),
 				},
 			},
 		},
@@ -480,7 +480,7 @@ type PluginRenewManagerGetThreadInfoResponse struct {
 			// } `json:"forum_helper,omitempty"`
 			// ForumAvatar string `json:"forum_avatar,omitempty"`
 			ForumName string `json:"forum_name,omitempty"`
-		} `json:"forum,omitempty"`
+		} `json:"forum"`
 		ThreadInfo struct {
 			ThreadID int64 `json:"thread_id,omitempty"`
 			// PostID          int64  `json:"post_id,omitempty"`
@@ -505,15 +505,15 @@ type PluginRenewManagerGetThreadInfoResponse struct {
 			// DisagreeNum  int   `json:"disagree_num,omitempty"`
 			// ShareUserNum int   `json:"share_user_num,omitempty"`
 			// CollectNum   int   `json:"collect_num,omitempty"`
-		} `json:"thread_info,omitempty"`
+		} `json:"thread_info"`
 		// Tbs      string `json:"tbs,omitempty"`
 		UserInfo struct {
 			UserName     string `json:"user_name,omitempty"`
 			UserNick     string `json:"user_nick,omitempty"`
 			ShowNickname string `json:"show_nickname,omitempty"`
 			Portrait     string `json:"portrait,omitempty"`
-		} `json:"user_info,omitempty"`
-	} `json:"data,omitempty"`
+		} `json:"user_info"`
+	} `json:"data"`
 }
 
 var managerGetThreadInfoLink = string([]byte{104, 116, 116, 112, 115, 58, 47, 47, 116, 105, 101, 98, 97, 46, 98, 97, 105, 100, 117, 46, 99, 111, 109, 47, 109, 111, 47, 113, 47, 98, 97, 119, 117, 47, 103, 101, 116, 82, 101, 99, 111, 118, 101, 114, 73, 110, 102, 111, 63})

@@ -216,7 +216,7 @@ func GetPluginsList(c *echo.Context) error {
 			continue
 		}
 
-		resPluginList[name] = _function.VPtr(PluginListContent{
+		resPluginList[name] = new(PluginListContent{
 			Name:       value.Name,
 			Ver:        value.Info.Ver,
 			Status:     status,

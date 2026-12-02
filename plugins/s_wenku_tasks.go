@@ -26,7 +26,7 @@ type WenkuTasksPluginType struct {
 	PluginInfo
 }
 
-var WenkuTasksPlugin = _function.VPtr(WenkuTasksPluginType{
+var WenkuTasksPlugin = new(WenkuTasksPluginType{
 	PluginInfo{
 		Name:              "kd_wenku_tasks",
 		PluginNameCN:      "文库任务",
@@ -45,7 +45,7 @@ var WenkuTasksPlugin = _function.VPtr(WenkuTasksPluginType{
 				OptionName:   "kd_wenku_tasks_action_limit",
 				OptionNameCN: "每分钟最大执行数",
 				Validate: &_function.OptionRule{
-					Min: _function.VPtr(int64(0)),
+					Min: new(int64(0)),
 				},
 			},
 		},
@@ -100,7 +100,7 @@ type WenkuTaskList struct {
 		SignDay       int `json:"signDay,omitempty"`
 		IsFinishToday int `json:"isFinishToday,omitempty"`
 		// 	NextRewardNum int   `json:"nextRewardNum,omitempty"`
-	} `json:"taskExtra,omitempty"`
+	} `json:"taskExtra"`
 	// RewardIcon string `json:"rewardIcon,omitempty"`
 	MinAppVer string `json:"minAppVer,omitempty"`
 }
@@ -109,30 +109,30 @@ type GetWenkuTaskListResponse struct {
 	Status struct {
 		Code int    `json:"code,omitempty"`
 		Msg  string `json:"msg,omitempty"`
-	} `json:"status,omitempty"`
+	} `json:"status"`
 	Data struct {
 		TaskList        []WenkuTaskList `json:"taskList,omitempty"`
 		IsForbiddenUser int             `json:"isForbiddenUser,omitempty"`
 		Errstr          string          `json:"errstr,omitempty"`
-	} `json:"data,omitempty"`
+	} `json:"data"`
 }
 
 type UpdateWenkuTaskResponse struct {
 	Status struct {
 		Code int    `json:"code,omitempty"`
 		Msg  string `json:"msg,omitempty"`
-	} `json:"status,omitempty"`
+	} `json:"status"`
 	Data struct {
-		Task   WenkuTaskList `json:"task,omitempty"`
+		Task   WenkuTaskList `json:"task"`
 		Errstr string        `json:"errstr,omitempty"`
-	} `json:"data,omitempty"`
+	} `json:"data"`
 }
 
 type ClaimWenku7DaySignVIPResponse struct {
 	Status struct {
 		Code int    `json:"code,omitempty"`
 		Msg  string `json:"msg,omitempty"`
-	} `json:"status,omitempty"`
+	} `json:"status"`
 	Data struct {
 		IsForbiddenUser int `json:"isForbiddenUser,omitempty"`
 		IsWin           int `json:"isWin,omitempty"`
@@ -143,9 +143,9 @@ type ClaimWenku7DaySignVIPResponse struct {
 			Icon    string `json:"icon,omitempty"`
 			Name    string `json:"name,omitempty"`
 			Desc    string `json:"desc,omitempty"`
-		} `json:"prize,omitempty"`
+		} `json:"prize"`
 		Errstr string `json:"errstr,omitempty"`
-	} `json:"data,omitempty"`
+	} `json:"data"`
 }
 
 // type: tasklist, signin
@@ -573,12 +573,12 @@ func (pluginInfo *WenkuTasksPluginType) Action() {
 
 		if len(result) > 0 {
 			jsonResult, _ := _function.JsonEncode(result)
-			tmpLog := ""
+			var tmpLog strings.Builder
 			for i, r := range result {
 				if i > 0 {
-					tmpLog += ","
+					tmpLog.WriteString(",")
 				}
-				tmpLog += fmt.Sprintf("%s#%d:%d", r.TaskName, r.TaskID, r.TaskStatus)
+				fmt.Fprintf(&tmpLog, "%s#%d:%d", r.TaskName, r.TaskID, r.TaskStatus)
 			}
 
 			slog.Debug("plugin.wenku-tasks.result", "id", taskUserItem.ID, "pid", taskUserItem.Pid, "uid", taskUserItem.UID, "result", string(jsonResult))
@@ -595,7 +595,7 @@ func (pluginInfo *WenkuTasksPluginType) Action() {
 
 			_function.GormDB.W.Model(&model.TcKdWenkuTask{}).Where("id = ?", taskUserItem.ID).Updates(model.TcKdWenkuTask{
 				Status: string(jsonResult),
-				Log:    fmt.Sprintf("%s: %s<br/>%s", time.Now().Format(time.DateOnly), tmpLog, strings.Join(previousLogs, "<br/>")),
+				Log:    fmt.Sprintf("%s: %s<br/>%s", time.Now().Format(time.DateOnly), tmpLog.String(), strings.Join(previousLogs, "<br/>")),
 				Date:   int32(time.Now().Unix()),
 			})
 		}

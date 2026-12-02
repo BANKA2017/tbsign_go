@@ -39,7 +39,7 @@ type LoopBanPluginType struct {
 	PluginInfo
 }
 
-var LoopBanPlugin = _function.VPtr(LoopBanPluginType{
+var LoopBanPlugin = new(LoopBanPluginType{
 	PluginInfo{
 		Name:              "ver4_ban",
 		PluginNameCN:      "循环封禁",
@@ -64,14 +64,14 @@ var LoopBanPlugin = _function.VPtr(LoopBanPluginType{
 				OptionName:   "ver4_ban_limit",
 				OptionNameCN: "可添加循环封禁账号上限",
 				Validate: &_function.OptionRule{
-					Min: _function.VPtr(int64(0)),
+					Min: new(int64(0)),
 				},
 			},
 			"ver4_ban_action_limit": {
 				OptionName:   "ver4_ban_action_limit",
 				OptionNameCN: "每分钟最大执行数",
 				Validate: &_function.OptionRule{
-					Min: _function.VPtr(int64(0)),
+					Min: new(int64(0)),
 				},
 			},
 		},

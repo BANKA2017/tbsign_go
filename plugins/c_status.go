@@ -23,7 +23,7 @@ type TCCoreReportType struct {
 	PluginInfo
 }
 
-var TCCoreReport = _function.VPtr(TCCoreReportType{
+var TCCoreReport = new(TCCoreReportType{
 	PluginInfo{
 		Name:              "tc_core_report",
 		PluginNameCN:      "每日报告",

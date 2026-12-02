@@ -26,7 +26,7 @@ type TCCoreSignType struct {
 	PluginInfo
 }
 
-var TCCoreSign = _function.VPtr(TCCoreSignType{
+var TCCoreSign = new(TCCoreSignType{
 	PluginInfo{
 		Name:              "tc_core_sign",
 		PluginNameCN:      "签到",

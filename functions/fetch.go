@@ -423,7 +423,7 @@ func GetForumList(cookie *_type.TypeCookie, uid string, page int64) (*_type.Foru
 		return nil, err
 	}
 
-	forumListDecode := VPtr(_type.ForumListResponse[*_type.ForumList]{
+	forumListDecode := new(_type.ForumListResponse[*_type.ForumList]{
 		ErrorCode: tmpForumListDecode.ErrorCode,
 		HasMore:   tmpForumListDecode.HasMore,
 		ForumList: new(_type.ForumList),
@@ -749,17 +749,13 @@ func GetUnicastResponse(sign string) (*_type.WrapUnicastResponse, error) {
 			return nil, err
 		}
 		return &_type.WrapUnicastResponse{
-			ChannelV: &ChannelV,
-			UnicastResponse: _type.UnicastResponse{
-				ChannelID: parsed.ChannelID,
-				Errno:     parsed.Errno,
-			},
+			ChannelV:  &ChannelV,
+			ChannelID: parsed.ChannelID,
+			Errno:     parsed.Errno,
 		}, nil
 	} else {
 		return &_type.WrapUnicastResponse{
-			UnicastResponse: _type.UnicastResponse{
-				Errno: parsed.Errno,
-			},
+			Errno: parsed.Errno,
 		}, nil
 	}
 }

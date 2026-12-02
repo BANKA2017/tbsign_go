@@ -28,7 +28,7 @@ type ForumLikePluginInfoType struct {
 	PluginInfo
 }
 
-var ForumLikePluginInfo = _function.VPtr(ForumLikePluginInfoType{
+var ForumLikePluginInfo = new(ForumLikePluginInfoType{
 	PluginInfo{
 		Name:              "kd_forum_like",
 		PluginNameCN:      "批量关注贴吧",
@@ -47,36 +47,36 @@ var ForumLikePluginInfo = _function.VPtr(ForumLikePluginInfoType{
 				OptionName:   "kd_forum_like_action_limit",
 				OptionNameCN: "每轮最大执行数",
 				Validate: &_function.OptionRule{
-					Min: _function.VPtr(int64(0)),
+					Min: new(int64(0)),
 				},
 			},
 			// "kd_forum_like_forum_limit_each_uid": {
 			// 	OptionName:   "kd_forum_like_forum_limit_each_uid",
 			// 	OptionNameCN: "用户关注上限",
 			// 	Validate: &_function.OptionRule{
-			// 		Min: _function.VPtr(int64(0)),
+			// 		Min: new(int64(0)),
 			// 	},
 			// },
 			"kd_forum_like_forum_limit_each_pid": {
 				OptionName:   "kd_forum_like_forum_limit_each_pid",
 				OptionNameCN: "单个贴吧账号关注上限",
 				Validate: &_function.OptionRule{
-					Min: _function.VPtr(int64(0)),
-					Max: _function.VPtr(int64(3000)),
+					Min: new(int64(0)),
+					Max: new(int64(3000)),
 				},
 			},
 			// "kd_forum_like_cooldown_time_pid": {
 			// 	OptionName:   "kd_forum_like_cooldown_time_pid",
 			// 	OptionNameCN: "用户关注间隔 (s) +[0, 300)s",
 			// 	Validate: &_function.OptionRule{
-			// 		Min: _function.VPtr(int64(0)),
+			// 		Min: new(int64(0)),
 			// 	},
 			// },
 			// "kd_forum_like_cooldown_time_fname": {
 			// 	OptionName:   "kd_forum_like_cooldown_time_fname",
 			// 	OptionNameCN: "贴吧关注间隔 (s)",
 			// 	Validate: &_function.OptionRule{
-			// 		Min: _function.VPtr(int64(0)),
+			// 		Min: new(int64(0)),
 			// 	},
 			// },
 		},

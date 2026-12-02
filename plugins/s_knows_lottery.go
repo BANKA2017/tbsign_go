@@ -26,7 +26,7 @@ type LotteryPluginPluginType struct {
 	PluginInfo
 }
 
-var LotteryPluginPlugin = _function.VPtr(LotteryPluginPluginType{
+var LotteryPluginPlugin = new(LotteryPluginPluginType{
 	PluginInfo{
 		Name:              "ver4_lottery",
 		PluginNameCN:      "知道商城抽奖",

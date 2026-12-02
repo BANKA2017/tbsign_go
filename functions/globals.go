@@ -211,8 +211,9 @@ func VariableWrapper[T any](anyValue T) T {
 	return anyValue
 }
 
+//go:fix inline
 func VPtr[T any](anyValue T) *T {
-	return &anyValue
+	return new(anyValue)
 }
 
 func GetGravatarLink(email string) string {

@@ -29,7 +29,7 @@ type UserGrowthTasksPluginType struct {
 	PluginInfo
 }
 
-var UserGrowthTasksPlugin = _function.VPtr(UserGrowthTasksPluginType{
+var UserGrowthTasksPlugin = new(UserGrowthTasksPluginType{
 	PluginInfo{
 		Name:              "kd_growth",
 		PluginNameCN:      "用户成长任务",
@@ -46,7 +46,7 @@ var UserGrowthTasksPlugin = _function.VPtr(UserGrowthTasksPluginType{
 				OptionName:   "kd_growth_action_limit",
 				OptionNameCN: "每分钟最大执行数",
 				Validate: &_function.OptionRule{
-					Min: _function.VPtr(int64(0)),
+					Min: new(int64(0)),
 				},
 			},
 			// "kd_growth_client_version": {
@@ -149,11 +149,11 @@ type UserGrowthTasksListResponse struct {
 			Uname      string `json:"uname,omitempty"`
 			Portrait   string `json:"portrait,omitempty"`
 			IsTiebaVip bool   `json:"is_tieba_vip,omitempty"`
-		} `json:"user,omitempty"`
+		} `json:"user"`
 		LevelInfo []LevelInfo `json:"level_info,omitempty"`
 		Tmoney    struct {
 			Current int `json:"current,omitempty"`
-		} `json:"tmoney,omitempty"`
+		} `json:"tmoney"`
 		TabList []struct {
 			TabName      string `json:"tab_name,omitempty"`
 			Name         string `json:"name,omitempty"`
@@ -164,7 +164,7 @@ type UserGrowthTasksListResponse struct {
 			} `json:"task_type_list,omitempty"`
 		} `json:"tab_list,omitempty"`
 		Tbs string `json:"tbs,omitempty"`
-	} `json:"data,omitempty"`
+	} `json:"data"`
 }
 
 type UserGrowthTask struct {

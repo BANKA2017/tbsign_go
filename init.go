@@ -131,7 +131,7 @@ func InitDB() {
 
 	_function.GormDB.ServicePrefix = "tbsign-db"
 	_function.GormDB.WALMode = true
-	_function.GormDB.SetDialTimeout(_function.VPtr(time.Second * 30)).SetLogger(logger.NewSlogLogger(
+	_function.GormDB.SetDialTimeout(new(time.Second * 30)).SetLogger(logger.NewSlogLogger(
 		slog.Default(), logger.Config{
 			// copy from gorm default logger config
 			SlowThreshold:             200 * time.Millisecond,

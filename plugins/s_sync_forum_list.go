@@ -21,7 +21,7 @@ type RefreshTiebaListPluginType struct {
 	PluginInfo
 }
 
-var RefreshTiebaListPlugin = _function.VPtr(RefreshTiebaListPluginType{
+var RefreshTiebaListPlugin = new(RefreshTiebaListPluginType{
 	PluginInfo{
 		Name:              "ver4_ref",
 		PluginNameCN:      "自动同步贴吧列表",
@@ -39,14 +39,14 @@ var RefreshTiebaListPlugin = _function.VPtr(RefreshTiebaListPluginType{
 				OptionName:   "ver4_ref_action_limit",
 				OptionNameCN: "每分钟最大执行数",
 				Validate: &_function.OptionRule{
-					Min: _function.VPtr(int64(0)),
+					Min: new(int64(0)),
 				},
 			},
 			"ver4_ref_interval": {
 				OptionName:   "ver4_ref_interval",
 				OptionNameCN: "每轮同步任务间隔（分钟）",
 				Validate: &_function.OptionRule{
-					Min: _function.VPtr(int64(1)),
+					Min: new(int64(1)),
 				},
 			},
 		},

@@ -8,7 +8,7 @@ type TbsResponse struct {
 }
 
 type ClientSignResponse struct {
-	UserInfo UserInfo `json:"user_info,omitempty"`
+	UserInfo UserInfo `json:"user_info"`
 	// ContriInfo []any    `json:"contri_info,omitempty"`
 	// ServerTime string   `json:"server_time,omitempty"`
 	// Time       int      `json:"time,omitempty"`
@@ -87,8 +87,8 @@ type WebForumListResponse struct {
 			Page struct {
 				CurPage   int `json:"cur_page,omitempty"`
 				TotalPage int `json:"total_page,omitempty"`
-			} `json:"page,omitempty"`
-		} `json:"like_forum,omitempty"`
+			} `json:"page"`
+		} `json:"like_forum"`
 		// Tokens struct {
 		// 	BottomBanner          string `json:"bottom_banner,omitempty"`
 		// 	BottomLayer           string `json:"bottom_layer,omitempty"`
@@ -102,8 +102,8 @@ type WebForumListResponse struct {
 		UserInfo struct {
 			ID      int `json:"id,omitempty"`
 			IsLogin int `json:"is_login,omitempty"`
-		} `json:"user_info,omitempty"`
-	} `json:"data,omitempty"`
+		} `json:"user_info"`
+	} `json:"data"`
 	Errmsg string `json:"errmsg,omitempty"`
 	Errno  int    `json:"errno,omitempty"`
 	// Logid      string `json:"logid,omitempty"`
@@ -117,7 +117,7 @@ type ForumNameShareResponse struct {
 	Data  struct {
 		Fid         int `json:"fid,omitempty"`
 		CanSendPics int `json:"can_send_pics,omitempty"`
-	} `json:"data,omitempty"`
+	} `json:"data"`
 	// when fname does not exist in the query string, type of data is string
 	//Data string `json:"data,omitempty"`
 }
@@ -131,7 +131,7 @@ type BaiduUserInfoResponse struct {
 	} `json:"user"`
 	Anti struct {
 		Tbs string `json:"tbs,omitempty"`
-	} `json:"anti,omitempty"`
+	} `json:"anti"`
 	ErrorCode string `json:"error_code,omitempty"`
 	ErrorMsg  string `json:"error_msg,omitempty"`
 }
@@ -153,12 +153,12 @@ type Honor struct {
 		Assist struct {
 			Count     int      `json:"count,omitempty"`
 			ForumList []string `json:"forum_list,omitempty"`
-		} `json:"assist,omitempty"`
+		} `json:"assist"`
 		Manager struct {
 			Count     int      `json:"count,omitempty"`
 			ForumList []string `json:"forum_list,omitempty"`
-		} `json:"manager,omitempty"`
-	} `json:"manager,omitempty"`
+		} `json:"manager"`
+	} `json:"manager"`
 	Grade map[string]struct {
 		Count     int      `json:"count,omitempty"`
 		ForumList []string `json:"forum_list,omitempty"`
@@ -193,7 +193,7 @@ type TiebaPanelUserInfoResponse struct {
 		} `json:"vipInfo"`
 		TbVip         bool            `json:"tb_vip,omitempty"`
 		FollowedCount json.RawMessage `json:"followed_count,omitempty"`
-	} `json:"data,omitempty"`
+	} `json:"data"`
 }
 
 type LoginQRCode struct {
@@ -227,12 +227,12 @@ type LoginResponse struct {
 		Session struct {
 			Bduss      string `json:"bduss,omitempty"`
 			StokenList string `json:"stokenList,omitempty"`
-		} `json:"session,omitempty"`
+		} `json:"session"`
 		User struct {
 			Username    string `json:"username,omitempty"`
 			DisplayName string `json:"displayName,omitempty"`
-		} `json:"user,omitempty"`
-	} `json:"data,omitempty"`
+		} `json:"user"`
+	} `json:"data"`
 }
 
 type BawuTask struct {
@@ -248,8 +248,8 @@ type ManagerTasksResponse struct {
 	ErrCode int    `json:"err_code,omitempty"`
 	Error   string `json:"error,omitempty"`
 	Data    struct {
-		BawuTask BawuTask `json:"bawu_task,omitempty"`
-	} `json:"data,omitempty"`
+		BawuTask BawuTask `json:"bawu_task"`
+	} `json:"data"`
 }
 
 type ForumGuideResponse struct {

@@ -56,7 +56,7 @@ type ForumSupportPluginInfoType struct {
 	PluginInfo
 }
 
-var ForumSupportPluginInfo = _function.VPtr(ForumSupportPluginInfoType{
+var ForumSupportPluginInfo = new(ForumSupportPluginInfoType{
 	PluginInfo{
 		Name:              "ver4_rank",
 		PluginNameCN:      "贴吧名人堂助攻",
@@ -73,7 +73,7 @@ var ForumSupportPluginInfo = _function.VPtr(ForumSupportPluginInfoType{
 				OptionName:   "ver4_rank_action_limit",
 				OptionNameCN: "每分钟最大执行数",
 				Validate: &_function.OptionRule{
-					Min: _function.VPtr(int64(0)),
+					Min: new(int64(0)),
 				},
 			},
 		},
