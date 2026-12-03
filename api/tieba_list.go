@@ -188,12 +188,12 @@ func IgnoreTieba(c *echo.Context) error {
 		if len(response.ValidFid) == 1 {
 			_function.GormDB.W.Model(&model.TcTieba{}).Select("no", "latest").Where("uid = ? AND pid = ? AND fid = ?", numUID, numPid, response.ValidFid[0]).Updates(&model.TcTieba{
 				No:     _function.When(method == http.MethodDelete, 0, 1),
-				Latest: -1,
+				Latest: 0,
 			})
 		} else {
 			_function.GormDB.W.Model(&model.TcTieba{}).Select("no", "latest").Where("uid = ? AND pid = ? AND fid IN (?)", numUID, numPid, response.ValidFid).Updates(&model.TcTieba{
 				No:     _function.When(method == http.MethodDelete, 0, 1),
-				Latest: -1,
+				Latest: 0,
 			})
 		}
 	}
@@ -351,14 +351,18 @@ func GetForumStatus(c *echo.Context) error {
 		var status forumStatus
 		today := strconv.Itoa(time.Now().Day())
 		tx := _function.GormDB.R.Model(&model.TcTieba{}).
-			Select("uid, pid, COUNT(*) AS forum_count, SUM(CASE WHEN (no = 0) AND status = 0 AND latest = ? THEN 1 ELSE 0 END) AS success, SUM(CASE WHEN (no = 0) AND status <> 0 AND latest = ? THEN 1 ELSE 0 END) AS failed, SUM(CASE WHEN (no = 0) AND latest <> ? THEN 1 ELSE 0 END) AS waiting, SUM(CASE WHEN no <> 0 THEN 1 ELSE 0 END) AS is_ignore", today, today, today).
-			Where("uid = ?", uid)
+			Select("uid, COUNT(*) AS forum_count, SUM(CASE WHEN (no = 0) AND status = 0 AND latest = ? THEN 1 ELSE 0 END) AS success, SUM(CASE WHEN (no = 0) AND status <> 0 AND latest = ? THEN 1 ELSE 0 END) AS failed, SUM(CASE WHEN (no = 0) AND latest <> ? THEN 1 ELSE 0 END) AS waiting, SUM(CASE WHEN no <> 0 THEN 1 ELSE 0 END) AS is_ignore", today, today, today).
+			Where("uid = ?", uid).Group("uid")
 
 		if numPid > 0 {
 			tx = tx.Where("pid = ?", numPid)
 		}
 
 		tx.Scan(&status)
+
+		if status.Uid > 0 && numPid > 0 {
+			status.Pid = int32(numPid)
+		}
 
 		return status, nil
 	})
