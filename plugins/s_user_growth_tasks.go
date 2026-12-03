@@ -706,51 +706,51 @@ func (pluginInfo *UserGrowthTasksPluginType) Upgrade() error {
 	// v0.4 upgrade
 	if _function.NewerSemver(dbVersion, "0.4") != dbVersion {
 		if err := _function.GormDB.W.Transaction(func(tx *gorm.DB) error {
-			// 2.1 Convert sign_only = 1 to kd_growth_tasks_flag (Sign | Daily | Special)
-			if err := tx.Model(&model.TcUsersOption{}).
-				Where("name = ? AND value = ? AND NOT EXISTS (SELECT 1 FROM tc_users_options o2 WHERE o2.uid = tc_users_options.uid AND o2.name = ? AND o2.value = 0)", "kd_growth_sign_only", 1, "kd_growth_break_icon_tasks").
-				Update("value", flagNoCustomNoIcon).Error; err != nil {
+			var signOptions []*model.TcUsersOption
+			if err := tx.Where("name = ?", "kd_growth_sign_only").Find(&signOptions).Error; err != nil {
 				return err
 			}
 
-			// 2.2 Convert sign_only = 1 to kd_growth_tasks_flag (Sign | Daily | Icon | Special)
-			if err := tx.Model(&model.TcUsersOption{}).
-				Where("name = ? AND value = ? AND EXISTS (SELECT 1 FROM tc_users_options o2 WHERE o2.uid = tc_users_options.uid AND o2.name = ? AND o2.value = 0)", "kd_growth_sign_only", 1, "kd_growth_break_icon_tasks").
-				Update("value", flagNoCustom).Error; err != nil {
+			var keepIconsOptions []*model.TcUsersOption
+			if err := tx.Where("name = ? AND value = ?", "kd_growth_break_icon_tasks", 0).Find(&keepIconsOptions).Error; err != nil {
 				return err
 			}
 
-			// 1. Convert sign_only = 0 to kd_growth_tasks_flag (Sign)
-			if err := tx.Model(&model.TcUsersOption{}).
-				Where("name = ? AND value = ?", "kd_growth_sign_only", 0).
-				Update("value", flagSign).Error; err != nil {
-				return err
+			// UID -> whether break_icon_tasks = 0 exists
+			keepIconsUIDs := make(map[int32]struct{}, len(keepIconsOptions))
+			for _, option := range keepIconsOptions {
+				keepIconsUIDs[option.UID] = struct{}{}
 			}
 
-			// 3.1 Convert sign_only = 2 to kd_growth_tasks_flag (Sign | Daily | Special | Custom)
-			if err := tx.Model(&model.TcUsersOption{}).
-				Where("name = ? AND value = ? AND NOT EXISTS (SELECT 1 FROM tc_users_options o2 WHERE o2.uid = tc_users_options.uid AND o2.name = ? AND o2.value = 0)", "kd_growth_sign_only", 2, "kd_growth_break_icon_tasks").
-				Update("value", flagNoIcon).Error; err != nil {
-				return err
+			for _, option := range signOptions {
+				_, keepIcon := keepIconsUIDs[option.UID]
+
+				var flag uint32
+				switch option.Value {
+				case "0":
+					flag = flagSign
+				case "1":
+					if keepIcon {
+						flag = flagNoCustom
+					} else {
+						flag = flagNoCustomNoIcon
+					}
+				case "2":
+					if keepIcon {
+						flag = flagAll
+					} else {
+						flag = flagNoIcon
+					}
+				default:
+					continue
+				}
+
+				if err := tx.Model(&model.TcUsersOption{}).Where("uid = ? AND name = ?", option.UID, "kd_growth_sign_only").Updates(map[string]any{"value": flag, "name": "kd_growth_tasks_flag"}).Error; err != nil {
+					return err
+				}
 			}
 
-			// 3.2 Convert sign_only = 2 to kd_growth_tasks_flag (Sign | Daily | Icon | Special | Custom)
-			if err := tx.Model(&model.TcUsersOption{}).
-				Where("name = ? AND value = ? AND EXISTS (SELECT 1 FROM tc_users_options o2 WHERE o2.uid = tc_users_options.uid AND o2.name = ? AND o2.value = 0)", "kd_growth_sign_only", 2, "kd_growth_break_icon_tasks").
-				Update("value", flagAll).Error; err != nil {
-				return err
-			}
-
-			// 4. Rename kd_growth_sign_only to kd_growth_tasks_flag
-			if err := tx.Model(&model.TcUsersOption{}).
-				Where("name = ?", "kd_growth_sign_only").
-				Update("name", "kd_growth_tasks_flag").Error; err != nil {
-				return err
-			}
-
-			// Clean up old options
-			if err := tx.Where("name IN ?", []string{"kd_growth_sign_only", "kd_growth_break_icon_tasks"}).
-				Delete(&model.TcUsersOption{}).Error; err != nil {
+			if err := tx.Where("name = ?", "kd_growth_break_icon_tasks").Delete(&model.TcUsersOption{}).Error; err != nil {
 				return err
 			}
 

@@ -143,7 +143,7 @@ func InitDB() {
 
 	if share.DBMode == "pgsql" || share.DBMode == db.DBModePostgreSQL {
 		// precheck table
-		if err = _function.GormDB.SetDBMode(db.DBModePostgreSQL).SetDBAuth(share.DBUsername, share.DBPassword, share.DBEndpoint, share.DBName, share.DBTLSOption).ConnectToDefault(); err != nil {
+		if err = _function.GormDB.SetDBMode(db.DBModePostgreSQL).SetDBAuth(share.DBUsername, share.DBPassword, share.DBEndpoint, share.DBName, share.DBTLSOption).SetMaxOpenConns(50).ConnectToDefault(); err != nil {
 			log.Fatal("db", "error", err)
 		}
 
@@ -235,7 +235,7 @@ func InitDB() {
 				log.Fatal("db.close", "error", err)
 			}
 
-			if err = _function.GormDB.Connect(); err != nil {
+			if err = _function.GormDB.SetMaxOpenConns(50).Connect(); err != nil {
 				log.Fatal("db", "error", err)
 			}
 		}
